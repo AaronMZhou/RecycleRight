@@ -1,73 +1,28 @@
-# Welcome to your Lovable project
+# RecycleRight
 
-## Project info
+Smart waste sorting for Ohio State. Point your phone camera at an item (or type what it is), and RecycleRight tells you whether it goes in **recycling, trash, or compost**, explains why, and shows you the nearest bin on campus.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+**Live:** https://recycleright-nu.vercel.app
 
-## How can I edit this code?
+## Features
 
-There are several ways of editing your application.
+- **AI classification:** a Supabase Edge Function sends the photo or description to a vision LLM with a strict tool-call schema, so every answer comes back as a structured category, confidence, label, and explanation. When an item is ambiguous, the model asks a follow-up question (for example, "Is it food-soiled?") that can change the answer. When unsure, it leans toward trash to avoid contaminating recycling.
+- **Offline fallback:** if the AI call fails, a keyword-based classifier still returns a sensible answer.
+- **Campus bin map:** a MapLibre map of bin stations near the Ohio Union, Thompson Library, RPAC and more, showing which streams each station takes. You can import your own bin locations from a CSV, JSON, or GeoJSON file.
+- **Points and leaderboard:** each scan earns points, saved to your scan history and ranked on a campus leaderboard.
+- **Accounts:** Supabase Auth, with row-level security so users can only read and change their own scan history.
 
-**Use Lovable**
+## Stack
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, shadcn/ui, TanStack Query, MapLibre GL, Recharts
+- **Backend:** Supabase (Postgres, Auth, row-level security, Deno Edge Functions)
+- **AI:** Gemini vision model via tool calling
 
-Changes made via Lovable will be committed automatically to this repo.
+## Run locally
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env`, and deploy `supabase/functions/classify` with its API key set as a secret.
